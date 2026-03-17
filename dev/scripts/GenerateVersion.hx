@@ -8,6 +8,8 @@ using StringTools;
 // haxe -m dev.scripts.GenerateVersion --interp
 class GenerateVersion
 {
+	static var TIMESTAMP:Bool = false;
+
 	static function main()
 	{
 		var projectXml:Access = new Access(Xml.parse(File.getContent('Project.xml')));
@@ -23,13 +25,19 @@ class GenerateVersion
 					{
 						pv = se.att.resolve('version');
 
-						se.x.set('version', '${nvd.getTime() / 1000}');
+						if (TIMESTAMP)
+							se.x.set('version', '${nvd.getTime() / 1000}');
+						else
+							se.x.set('version', File.getContent('version.txt'));
 						nv = se.att.resolve('version');
 					}
 
-        File.saveContent('Project.xml', File.getContent('Project.xml').replace('version="$pv"', 'version="$nv"'));
+		File.saveContent('Project.xml', File.getContent('Project.xml').replace('version="$pv"', 'version="$nv"'));
 
 		trace('previous version: $pv');
-		trace('new version: $nv (${nvd.toString()})');
+		if (TIMESTAMP)
+			trace('new version: $nv ($nvd)');
+		else
+			trace('new version: $nv');
 	}
 }
